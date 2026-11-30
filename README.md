@@ -105,7 +105,14 @@ python scripts/which_skill.py "线上订单接口昨天慢 5 秒，帮我查根�
 # 调用：trace 线上订单接口昨天慢 5 秒，帮我查根因
 ```
 
-Add `--json` for scripts, `--list` to see all 11 skills. It is offline and only reads the plugin manifest and `SKILL.md` frontmatter.
+```bash
+python scripts/which_skill.py "help me find the root cause of the slow checkout endpoint"
+# 首选：trace 追因 (trace)  分数 10
+# 命中：root cause
+# 调用：trace help me find the root cause of the slow checkout endpoint
+```
+
+Add `--json` for scripts, `--list` to see all 11 skills. It is offline and only reads the plugin manifest and `SKILL.md` frontmatter. English and Chinese task descriptions route the same way, so the router works for both `npx skills add` users and Chinese users.
 
 ## Development
 

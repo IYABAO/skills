@@ -94,5 +94,48 @@ class WhichSkillTest(unittest.TestCase):
         self.assertEqual(len(plugin["skills"]), 11)
 
 
+class EnglishRoutingTest(unittest.TestCase):
+    """The marketplace README is English, so the router must route English tasks.
+
+    These 11 cases are the English counterpart of the Chinese contract in
+    WhichSkillTest: a query a stranger would type after `npx skills add`.
+    """
+
+    ENGLISH_CASES = {
+        "drill": "give me a learning roadmap for vector databases",
+        "knowpitch": "explain transformers like a football formation",
+        "liken": "i love murakami and pour-over coffee, find me similar things",
+        "spar": "mock interview for Go concurrency",
+        "poke": "my opinion is microservices are always better, poke holes in it",
+        "trace": "help me find the root cause of the slow checkout endpoint",
+        "vet": "review this paper, is the evidence solid?",
+        "memo": "write down this decision so we don't lose context",
+        "pulse": "give me a 30s status update",
+        "panel": "stress-test my plan from multiple angles before i commit",
+        "baton": "hand off the project to a new teammate",
+    }
+
+    def test_all_eleven_skills_route_from_english(self):
+        for expected, query in self.ENGLISH_CASES.items():
+            with self.subTest(skill=expected, query=query):
+                result = run_cli("--json", query)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                payload = json.loads(result.stdout)
+                actual = payload["recommendations"][0]["name"]
+                self.assertEqual(actual, expected, payload)
+
+    def test_mixed_language_query_still_routes(self):
+        result = run_cli("--json", "帮我看下这个接口的 root cause")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["recommendations"][0]["name"], "trace", payload)
+
+    def test_unknown_english_task_returns_exit_2(self):
+        result = run_cli("--json", "what should i eat for dinner tonight")
+        self.assertEqual(result.returncode, 2, result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["recommendations"], [])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
