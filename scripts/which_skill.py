@@ -12,6 +12,7 @@ Usage:
   python scripts/which_skill.py --json "我喜欢《百年孤独》和手冲咖啡"
   python scripts/which_skill.py --list
   python scripts/which_skill.py --list --json
+  python scripts/which_skill.py --show trace
 """
 from __future__ import annotations
 
@@ -258,12 +259,20 @@ def score_skills(query: str, skills: list[dict]) -> list[dict]:
     return results
 
 
+def find_skill(show_name: str, skills: list[dict]) -> dict | None:
+    for skill in skills:
+        if skill["name"] == show_name:
+            return skill
+    return None
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="根据任务描述选择最合适的 skill（离线关键词路由）")
     parser.add_argument("query", nargs="?", help="自然语言任务描述")
     parser.add_argument("--json", action="store_true", help="输出 JSON，便于脚本消费")
     parser.add_argument("--list", action="store_true", help="列出全部 skill")
+    parser.add_argument("--show", metavar="SKILL", help="只查看一个 skill 的说明、路径与调用方式")
     args = parser.parse_args(argv)
 
     _stdout_utf8()
@@ -282,6 +291,33 @@ def main(argv: list[str] | None = None) -> int:
         else:
             for skill in skills:
                 print(f"{skill['name']:<12} {skill['display_name']:<16} {skill['path']}")
+        return 0
+
+    if args.show:
+        skill = find_skill(args.show, skills)
+        if not skill:
+            payload = {
+                "message": f"未找到 skill: {args.show}",
+                "available": [item["name"] for item in skills],
+            }
+            if args.json:
+                print(json.dumps(payload, ensure_ascii=False, indent=2))
+            else:
+                print(payload["message"])
+                print(f"available: {'、'.join(payload['available'])}")
+            return 2
+
+        detail = {k: skill[k] for k in ("name", "display_name", "category", "path", "description")}
+        detail["usage"] = f"{skill['name']} <query>"
+        payload = {"skill": detail}
+        if args.json:
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+        else:
+            print(f"{detail['display_name']} ({detail['name']})")
+            print(f"category: {detail['category']}")
+            print(f"path: {detail['path']}")
+            print(f"description: {detail['description']}")
+            print(f"usage: {detail['usage']}")
         return 0
 
     if not args.query or not args.query.strip():

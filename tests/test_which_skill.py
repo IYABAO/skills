@@ -75,6 +75,35 @@ class WhichSkillTest(unittest.TestCase):
         self.assertEqual(payload["recommendations"], [])
         self.assertIn("没有明确匹配", payload["message"])
 
+    def test_show_skill_json_contract(self):
+        result = run_cli("--show", "trace", "--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        payload = json.loads(result.stdout)
+        skill = payload["skill"]
+        self.assertEqual(skill["name"], "trace")
+        self.assertEqual(skill["category"], "learning")
+        self.assertEqual(skill["path"], "skills/learning/trace")
+        self.assertIn("根因", skill["description"])
+        self.assertEqual(skill["usage"], "trace <query>")
+
+    def test_show_skill_text_output(self):
+        result = run_cli("--show", "trace")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("trace 追因", result.stdout)
+        self.assertIn("category: learning", result.stdout)
+        self.assertIn("path: skills/learning/trace", result.stdout)
+        self.assertIn("usage: trace <query>", result.stdout)
+
+    def test_unknown_show_skill_returns_exit_2(self):
+        result = run_cli("--show", "unknown-skill", "--json")
+        self.assertEqual(result.returncode, 2, result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["available"], [
+            "drill", "liken", "knowpitch", "spar", "poke", "trace", "vet",
+            "memo", "pulse", "panel", "baton",
+        ])
+        self.assertIn("unknown-skill", payload["message"])
+
     def test_list_contains_all_plugin_skills_once(self):
         result = run_cli("--list", "--json")
         self.assertEqual(result.returncode, 0, result.stderr)

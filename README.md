@@ -112,7 +112,17 @@ python scripts/which_skill.py "help me find the root cause of the slow checkout 
 # 调用：trace help me find the root cause of the slow checkout endpoint
 ```
 
-Add `--json` for scripts, `--list` to see all 11 skills. It is offline and only reads the plugin manifest and `SKILL.md` frontmatter. English and Chinese task descriptions route the same way, so the router works for both `npx skills add` users and Chinese users.
+Add `--json` for scripts, `--list` to see all 11 skills, and `--show <skill>` to inspect one skill's description, category, path, and ready-to-use invocation:
+
+```bash
+python scripts/which_skill.py --show trace
+# trace 追因 (trace)
+# category: learning
+# path: skills/learning/trace
+# usage: trace <query>
+```
+
+It is offline and only reads the plugin manifest and `SKILL.md` frontmatter. English and Chinese task descriptions route the same way, so the router works for both `npx skills add` users and Chinese users.
 
 ## Development
 
